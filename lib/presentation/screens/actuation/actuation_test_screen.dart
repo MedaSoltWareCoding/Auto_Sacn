@@ -45,12 +45,12 @@ class ActuationTestScreen extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          flex: 2,
+          flex: 1,
           child: _buildControlGrid(controller),
         ),
         VerticalDivider(color: SciFiTheme.cyanDim.withAlpha(50), width: 1),
         Expanded(
-          flex: 3,
+          flex: 4,
           child: _buildCarVisualization(controller),
         ),
       ],
@@ -62,7 +62,7 @@ class ActuationTestScreen extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            height: 350,
+            height: 400, // Increased from 350
             child: _buildCarVisualization(controller),
           ),
           Divider(color: SciFiTheme.cyanDim.withAlpha(50), height: 1),
@@ -139,32 +139,37 @@ class ActuationTestScreen extends StatelessWidget {
   }
 
   Widget _buildCarVisualization(ActuationController controller) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'REAL-TIME 3D DIAGNOSTICS',
-          style: TextStyle(color: SciFiTheme.cyanPrimary, fontWeight: FontWeight.bold, letterSpacing: 4, fontSize: 12),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: ActuationCarVisualization(controller: controller),
-        ),
-        const SizedBox(height: 10),
-        Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black54,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: SciFiTheme.cyanPrimary.withAlpha(50)),
+    return Container(
+      color: Colors.black, // Pure black to match the animated GIF
+      width: double.infinity,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20),
+          const Text(
+            'REAL-TIME 3D DIAGNOSTICS',
+            style: TextStyle(color: SciFiTheme.cyanPrimary, fontWeight: FontWeight.bold, letterSpacing: 4, fontSize: 12),
           ),
-          child: Text(
-            controller.carStatus,
-            style: const TextStyle(color: SciFiTheme.cyanPrimary, fontWeight: FontWeight.bold, fontSize: 10),
+          const SizedBox(height: 10),
+          Expanded(
+            child: ActuationCarVisualization(controller: controller),
           ),
-        )),
-        const SizedBox(height: 20),
-      ],
+          const SizedBox(height: 10),
+          Obx(() => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: SciFiTheme.cyanPrimary.withAlpha(50)),
+            ),
+            child: Text(
+              controller.carStatus,
+              style: const TextStyle(color: SciFiTheme.cyanPrimary, fontWeight: FontWeight.bold, fontSize: 10),
+            ),
+          )),
+          const SizedBox(height: 20),
+        ],
+      ),
     );
   }
 }
@@ -291,18 +296,16 @@ class _ActuationCarVisualizationState extends State<ActuationCarVisualization> {
           ),
         ),
         
-        // The X-Ray Image
+        // The Animated GIF - Scaled up for "Large Area" requirement
         Image.asset(
-          'assets/images/car_xray.png',
-          height: 250,
+          'assets/images/dd.gif',
+          height: 450, // Increased from 280
           fit: BoxFit.contain,
-          color: widget.controller.isLightsOn.value ? Colors.white : Colors.white70,
-          colorBlendMode: BlendMode.modulate,
         ),
 
-        // Scanning Line Effect
+        // Optional Scanning Line Effect (Keep it for extra sci-fi feel)
         TweenAnimationBuilder(
-          tween: Tween<double>(begin: -100, end: 100),
+          tween: Tween<double>(begin: -120, end: 120),
           duration: const Duration(seconds: 4),
           curve: Curves.easeInOut,
           builder: (context, value, child) {
@@ -310,12 +313,12 @@ class _ActuationCarVisualizationState extends State<ActuationCarVisualization> {
               top: 150 + value,
               child: Container(
                 width: 400,
-                height: 2,
+                height: 1.5,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
                       Colors.transparent,
-                      SciFiTheme.cyanPrimary.withAlpha(150),
+                      SciFiTheme.cyanPrimary.withAlpha(100),
                       Colors.transparent,
                     ],
                   ),
@@ -323,18 +326,17 @@ class _ActuationCarVisualizationState extends State<ActuationCarVisualization> {
               ),
             );
           },
-          onEnd: () {}, // Handled by repeating the widget if needed, but TweenAnimationBuilder is simple
         ),
 
         // Overlay status points
         if (widget.controller.isLightsOn.value)
-          _buildInteractiveHotspot(Alignment.topCenter, 'EXTERIOR LIGHTS ON', Colors.cyanAccent),
+          _buildInteractiveHotspot(Alignment.topCenter, 'EXTERIOR LIGHTS ACTIVE', Colors.cyanAccent),
           
         if (widget.controller.isEngineRunning.value)
-           _buildInteractiveHotspot(Alignment.center, 'DIAGNOSTIC MODE', Colors.orangeAccent),
+           _buildInteractiveHotspot(Alignment.center, 'LIVE ENGINE DATA', Colors.orangeAccent),
 
-        _buildHudPointer(Alignment.topLeft, 'SENSORS ACTIVE', Colors.greenAccent),
-        _buildHudPointer(Alignment.bottomRight, 'PSU STABLE', Colors.orangeAccent),
+        _buildHudPointer(Alignment.topLeft, 'SENSORS: OK', Colors.greenAccent),
+        _buildHudPointer(Alignment.bottomRight, 'BATTERY: 98%', Colors.orangeAccent),
       ],
     ));
   }
