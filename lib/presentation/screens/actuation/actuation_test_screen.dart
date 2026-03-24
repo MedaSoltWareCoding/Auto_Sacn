@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:o3d/o3d.dart';
 import '../../../core/theme/sci_fi_theme.dart';
+import '../../../core/theme/theme_controller.dart';
 import '../../controllers/actuation_controller.dart';
 
 class ActuationTestScreen extends StatelessWidget {
@@ -12,33 +13,40 @@ class ActuationTestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ActuationController controller = Get.put(ActuationController());
+    final ThemeController themeController = Get.find<ThemeController>();
 
-    return Scaffold(
-      backgroundColor: SciFiTheme.backgroundDark,
-      appBar: AppBar(
-        title: const Text('ACTUATION TEST / المكونات', style: TextStyle(color: SciFiTheme.cyanPrimary, letterSpacing: 2)),
-        backgroundColor: SciFiTheme.panelBackground,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: SciFiTheme.cyanPrimary),
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 1.5,
-            colors: [SciFiTheme.backgroundLight, SciFiTheme.backgroundDark],
+    return Obx(() {
+      final isDark = themeController.isDarkMode;
+      return Scaffold(
+        backgroundColor: isDark ? SciFiTheme.backgroundDark : SciFiTheme.backgroundDarkLightMode,
+        appBar: AppBar(
+          title: Text('ACTUATION TEST / المكونات', style: TextStyle(color: isDark ? SciFiTheme.cyanPrimary : SciFiTheme.cyanDimLight, letterSpacing: 2, fontWeight: FontWeight.bold)),
+          backgroundColor: isDark ? SciFiTheme.panelBackground : SciFiTheme.panelBackgroundLightMode,
+          elevation: 0,
+          iconTheme: IconThemeData(color: isDark ? SciFiTheme.cyanPrimary : SciFiTheme.cyanDimLight),
+        ),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 1.5,
+              colors: [
+                isDark ? SciFiTheme.backgroundLight : SciFiTheme.backgroundLightLightMode, 
+                isDark ? SciFiTheme.backgroundDark : SciFiTheme.backgroundDarkLightMode
+              ],
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              bool isMobile = constraints.maxWidth < 900;
+              return isMobile 
+                ? _buildMobileLayout(controller) 
+                : _buildDesktopLayout(controller);
+            },
           ),
         ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            bool isMobile = constraints.maxWidth < 900;
-            return isMobile 
-              ? _buildMobileLayout(controller) 
-              : _buildDesktopLayout(controller);
-          },
-        ),
-      ),
-    );
+      );
+    });
   }
 
   Widget _buildDesktopLayout(ActuationController controller) {
@@ -111,24 +119,31 @@ class ActuationTestScreen extends StatelessWidget {
   }
 
   Widget _testButton(String label, IconData icon, VoidCallback onTap, bool isActive) {
+    final isDark = Get.find<ThemeController>().isDarkMode;
+    final activeColor = isDark ? SciFiTheme.cyanPrimary : SciFiTheme.cyanDimLight;
+    final dimColor = isDark ? SciFiTheme.cyanDim : SciFiTheme.cyanDimLight;
+    final panelBg = isDark ? SciFiTheme.panelBackground : SciFiTheme.panelBackgroundLightMode;
+    final textColor = isDark ? SciFiTheme.textWhite : SciFiTheme.textBlack;
+    final inactiveIconColor = isDark ? SciFiTheme.textGrey : Colors.black38;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: isActive ? SciFiTheme.cyanDim.withAlpha(50) : SciFiTheme.panelBackground,
-          border: Border.all(color: isActive ? SciFiTheme.cyanPrimary : SciFiTheme.cyanDim.withAlpha(50)),
+          color: isActive ? dimColor.withAlpha(50) : panelBg,
+          border: Border.all(color: isActive ? activeColor : dimColor.withAlpha(50)),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: isActive ? SciFiTheme.cyanPrimary : SciFiTheme.textGrey),
+            Icon(icon, color: isActive ? activeColor : inactiveIconColor),
             const SizedBox(height: 8),
             Text(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isActive ? SciFiTheme.cyanPrimary : SciFiTheme.textWhite,
+                color: isActive ? activeColor : textColor,
                 fontSize: 12,
               ),
             ),
@@ -280,27 +295,32 @@ class _ActuationCarVisualizationState extends State<ActuationCarVisualization> {
   Widget _build2DFallback() {
     return Obx(() => Stack(
       alignment: Alignment.center,
+      fit: StackFit.expand,
       children: [
-        // Pulsing background circle
-        Container(
-          width: 300,
-          height: 300,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                SciFiTheme.cyanDim.withAlpha(50),
-                Colors.transparent,
-              ],
-            ),
+        // The Animated GIF - Fully expanded to take the complete available area
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/tt.gif',
+             width: 300,
+            height: 300,
           ),
         ),
         
-        // The Animated GIF - Scaled up for "Large Area" requirement
-        Image.asset(
-          'assets/images/dd.gif',
-          height: 450, // Increased from 280
-          fit: BoxFit.contain,
+        // Pulsing background circle overlay
+        Center(
+          child: Container(
+            width: 300,
+            height: 300,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  SciFiTheme.cyanDim.withAlpha(50),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
         ),
 
         // Optional Scanning Line Effect (Keep it for extra sci-fi feel)
